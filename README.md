@@ -71,7 +71,9 @@ npm run preview   # 预览构建产物
 │  └─ robots.txt             # 禁止索引音源目录
 ├─ src/
 │  ├─ navigation.ts          # 页面清单、导航锚点、hash 解析
-│  ├─ data/site-content.ts   # 专辑/曲目/图集素材清单（trackDisplayName 去 feat. 标注）
+│  ├─ data/site-content.ts   # 专辑、曲目和索引
+│  ├─ data/gallery.ts        # 随图集页加载的素材清单
+│  ├─ audio/lyrics.ts        # 歌词缓存、时间定位和滚动
 │  ├─ audio/music.ts         # 全站唯一音乐播放器（手势起播/跨标签锁/进度记忆/连播）
 │  ├─ App.tsx                # 开场/页面两态 + 统一退场序 + hash 深链
 │  └─ components/
@@ -79,6 +81,7 @@ npm run preview   # 预览构建产物
 │     ├─ intro/              # 入场动画（frozen 定格、移动端 lite 模式）
 │     ├─ fx/TargetCursor     # 四角括号自定义光标（#66ccff）
 │     ├─ home/               # Hero（40dvh）+ MusicPanel + SongDirectory
+│     ├─ player/             # 播放控制、进度条和同步歌词
 │     └─ pages/              # Songs / Gallery / Disclaimer
 └─ .github/workflows/        # GitHub Pages 镜像自动部署
 ```

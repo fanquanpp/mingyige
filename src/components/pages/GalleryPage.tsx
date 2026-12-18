@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { GALLERY, type GalleryItem } from '../../data/site-content';
+import { GALLERY, type GalleryItem } from '../../data/gallery';
 import SiteChrome from '../site/SiteChrome';
 import styles from './GalleryPage.module.css';
 

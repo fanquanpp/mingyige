@@ -308,18 +308,15 @@
 .bookLyricBox {
   flex: 1;
   min-height: 0;
-  /* 与播放器页同款：高亮句钉上 1/3（JS 锚点 clientHeight/3 对应顶部留白） */
-  padding: 33% 4px 20%;
-  mask-image: linear-gradient(to bottom, transparent 0, #000 64px, #000 calc(100% - 64px), transparent 100%);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 8px 4px 24px;
 }
 
 .bookLyricBox .lyricLine {
+  opacity: 1;
   font-size: clamp(17px, 2.4dvh, 24px);
   padding: clamp(7px, 1.2dvh, 12px) 0;
-}
-
-.bookLyricBox .lyricOn {
-  font-size: clamp(20px, 3dvh, 30px);
 }
 
 /* 歌词本内曲目行不放均衡条与状态字（职能归播放器） */

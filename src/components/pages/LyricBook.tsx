@@ -1,29 +1,15 @@
-import { useEffect, useRef } from 'react';
-import { ALBUMS, findTrack, trackDisplayName, type AlbumSection } from '../../data/site-content';
-import { pauseMusic, playTrack, useMusic } from '../../audio/music';
-import { useLyrics, useActiveLyric, scrollToActiveLine } from '../../audio/lyrics';
+import { useState } from 'react';
+import { ALBUMS, trackDisplayName } from '../../data/site-content';
+import { useLyrics } from '../../audio/lyrics';
 import SiteChrome from '../site/SiteChrome';
 import styles from './SongsPage.module.css';
 
-/**
- * 歌词本（隐藏页）：侧边栏专辑入口（#songs/<key>）直达。
- * 左 = 该专辑曲目本（点播/当前高亮），右 = 当前曲完整歌词（逐行高亮跟随播放）。
- * 本页主要作用是展示歌词——相当于翻开一本歌词本；播放控制仍走播放器页/顶栏。
- */
+/** 歌词本独立翻阅，切换专辑时由路由的 key 重置选曲。 */
 export default function LyricBook({ albumKey }: { albumKey: string }) {
-  const music = useMusic();
-  const lyricBoxRef = useRef<HTMLDivElement>(null);
-
-  const album: AlbumSection | undefined = ALBUMS.find(a => a.key === albumKey);
-  const track = findTrack(music.currentId);
-  const playing = music.status === 'playing';
-
+  const album = ALBUMS.find(a => a.key === albumKey);
+  const [selectedId, setSelectedId] = useState(album?.tracks[0]?.id);
+  const track = album?.tracks.find(item => item.id === selectedId);
   const lyrics = useLyrics(track?.id, track?.lyric);
-  const activeIndex = useActiveLyric(lyrics, music.time);
-
-  useEffect(() => {
-    scrollToActiveLine(lyricBoxRef.current, activeIndex);
-  }, [activeIndex]);
 
   if (!album) {
     return (
@@ -33,19 +19,16 @@ export default function LyricBook({ albumKey }: { albumKey: string }) {
     );
   }
 
-  /* 曲目行：点播 + 当前高亮（歌词本内不放播放控制，职能归播放器） */
   const row = (item: { id: string; title: string }, no: string) => {
-    const isCurrent = music.currentId === item.id;
+    const isCurrent = selectedId === item.id;
     return (
       <li key={item.id} className={styles.rowItem}>
         <button
           type="button"
           className={`${styles.textBtn} ${isCurrent ? styles.textBtnCurrent : ''} cursor-target`}
-          data-cursor-label={isCurrent && playing ? '暂停' : '播放'}
-          onClick={() => {
-            if (isCurrent && playing) pauseMusic();
-            else playTrack(item.id);
-          }}
+          aria-current={isCurrent ? 'true' : undefined}
+          data-cursor-label="查看歌词"
+          onClick={() => setSelectedId(item.id)}
         >
           <span className={styles.no}>{no}</span>
           <span className={styles.trackTitle}>{trackDisplayName(item.title)}</span>
@@ -79,17 +62,12 @@ export default function LyricBook({ albumKey }: { albumKey: string }) {
           <div className={styles.bookList}>{trackList}</div>
         </section>
 
-        {/* 右页：当前曲完整歌词（逐行高亮跟随播放） */}
         <section className={styles.bookLyric} aria-label="歌词">
           <p className={styles.bookTrackName}>{track ? trackDisplayName(track.title) : ''}</p>
-          <div className={`${styles.lyricBox} ${styles.bookLyricBox}`} ref={lyricBoxRef}>
+          <div key={selectedId} className={styles.bookLyricBox}>
             {lyrics && lyrics.length ? (
               lyrics.map((line, index) => (
-                <p
-                  key={`${line.t}-${index}`}
-                  data-line={index}
-                  className={`${styles.lyricLine} ${index === activeIndex ? styles.lyricOn : ''}`}
-                >
+                <p key={index} className={styles.lyricLine}>
                   {line.text}
                 </p>
               ))

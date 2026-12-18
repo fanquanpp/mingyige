@@ -1,4 +1,4 @@
-/** 音乐专辑列表与图集素材。音源为已购五张官方专辑（客户端下载，无损优先）；歌词在 public/lyrics/<trackId>.json；MV 仅暂存未使用。图集说明只写画面可验证内容。 */
+/** 音乐专辑列表。音源为已购五张官方专辑（客户端下载，无损优先）；歌词在 public/lyrics/<trackId>.json；MV 仅暂存未使用。 */
 
 export interface MusicTrack {
   id: string;
@@ -120,36 +120,24 @@ export const ALBUMS: AlbumSection[] = [
   }
 ];
 
-/** 全站播放顺序：按专辑曲目平铺（数据静态，缓存结果避免每次重建数组） */
-let flatCache: MusicTrack[] | null = null;
+const tracks = ALBUMS.flatMap(album => album.tracks);
+const byId = new Map(ALBUMS.flatMap(album =>
+  album.tracks.map(track => [track.id, { track, album }] as const)
+));
 
-export function flatTracks(): MusicTrack[] {
-  if (!flatCache) flatCache = ALBUMS.flatMap(album => album.tracks);
-  return flatCache;
+export function flatTracks(): readonly MusicTrack[] {
+  return tracks;
 }
 
 export function findTrack(id: string): MusicTrack | null {
-  return flatTracks().find(track => track.id === id) ?? null;
+  return byId.get(id)?.track ?? null;
+}
+
+export function albumForTrack(id: string): AlbumSection | null {
+  return byId.get(id)?.album ?? null;
 }
 
 /** 展示用曲名：截掉「 feat. …」合作者标注（含全半角点变体），只留主名 */
 export function trackDisplayName(title: string): string {
   return title.replace(/\s*[fF]eat[.．]?.*$/u, '').trim();
 }
-
-export interface GalleryItem {
-  src: string;
-  title: string;
-  note: string;
-  /** 分组：插画 / 官方物料 / 品牌标识 */
-  category: string;
-}
-
-export const GALLERY: GalleryItem[] = [
-  { src: 'images/gallery/luotianyi-illus-wide.webp', title: '插画01（横版）', note: '十三周年 · 专辑', category: '插画' },
-  { src: 'images/gallery/luotianyi-illus-tall.webp', title: '插画02（竖版）', note: '十三周年 · 专辑', category: '插画' },
-  { src: 'images/gallery/luotianyi-group-water.webp', title: '插画03', note: '十四周年 · 专辑', category: '插画' },
-  { src: 'images/gallery/vsinger-group-art.webp', title: 'VOCALOID CHINA PROJECT', note: '官方插画 · illust ideolo@NEKO WORKI', category: '官方物料' },
-  { src: 'images/gallery/project-poster.webp', title: '插画04', note: '日语声库 · 立绘', category: '官方物料' },
-  { src: 'images/brand/site-seal.webp', title: '洛天依', note: 'Vinger', category: '品牌标识' }
-];

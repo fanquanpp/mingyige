@@ -61,7 +61,7 @@ function loadMuted(): boolean {
 
 const audio = new Audio(FIRST_TRACK.src);
 audio.volume = 0.35;
-audio.preload = 'auto';
+audio.preload = 'metadata';
 if (loadMuted()) audio.muted = true;
 
 // 开发环境暴露调试句柄（构建产物中剔除）
@@ -404,7 +404,7 @@ try {
       'loadedmetadata',
       () => {
         try {
-          if (audio.duration && saved.time < audio.duration) {
+          if (state.currentId === saved.id && audio.duration && saved.time < audio.duration) {
             audio.currentTime = saved.time;
           }
         } catch {
