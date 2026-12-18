@@ -17,6 +17,16 @@ export default function SyncedLyrics({ styles, track, instrumental = '纯音乐'
     scrollToActiveLine(lyricBoxRef.current, activeIndex);
   }, [activeIndex, track?.id]);
 
+  useEffect(() => {
+    const box = lyricBoxRef.current;
+    if (!box || !lyrics?.length) return;
+    const resize = new ResizeObserver(() => {
+      scrollToActiveLine(box, activeLyricIndex(lyrics, getMusicState().time));
+    });
+    resize.observe(box);
+    return () => resize.disconnect();
+  }, [lyrics, track?.id]);
+
   return (
     <div key={track?.id} className={styles.lyricBox} ref={lyricBoxRef}>
       {lyrics && lyrics.length ? (

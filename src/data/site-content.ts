@@ -25,7 +25,7 @@ export const ALBUMS: AlbumSection[] = [
     title: '依如初见',
     year: '2022',
     subtitle: '十周年纪念专辑',
-    cover: 'images/albums/yiruchujian.webp',
+    cover: 'images/albums/yiruchujian.svg',
     tracks: [
       { id: 'yiruchujian-01', title: '心印', src: 'audio/albums/yiruchujian/yiruchujian-01.mp3', lyric: 'lyrics/yiruchujian-01.json' },
       { id: 'yiruchujian-02', title: '66CCFF', src: 'audio/albums/yiruchujian/yiruchujian-02.mp3', lyric: 'lyrics/yiruchujian-02.json' },
@@ -44,7 +44,7 @@ export const ALBUMS: AlbumSection[] = [
     title: '无尽蓝',
     year: '2022',
     subtitle: '十周年纪念专辑 · 首张 ACE AI 声库',
-    cover: 'images/albums/wujinlan.webp',
+    cover: 'images/albums/wujinlan.svg',
     tracks: [
       { id: 'wujinlan-01', title: '热带夜', src: 'audio/albums/wujinlan/wujinlan-01.mp3', lyric: 'lyrics/wujinlan-01.json' },
       { id: 'wujinlan-02', title: '万能处方', src: 'audio/albums/wujinlan/wujinlan-02.mp3', lyric: 'lyrics/wujinlan-02.json' },
@@ -63,7 +63,7 @@ export const ALBUMS: AlbumSection[] = [
     title: '再生',
     year: '2024',
     subtitle: '十二周年纪念专辑',
-    cover: 'images/albums/zaisheng.webp',
+    cover: 'images/albums/zaisheng.svg',
     tracks: [
       { id: 'zaisheng-01', title: '再声 Recall', src: 'audio/albums/zaisheng/zaisheng-01.mp3', lyric: 'lyrics/zaisheng-01.json' },
       { id: 'zaisheng-02', title: '蝴蝶', src: 'audio/albums/zaisheng/zaisheng-02.mp3', lyric: 'lyrics/zaisheng-02.json' },

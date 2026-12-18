@@ -3,6 +3,7 @@ import PlaybackControls from '../player/PlaybackControls';
 import PlaybackProgress from '../player/PlaybackProgress';
 import SyncedLyrics from '../player/SyncedLyrics';
 import { albumForTrack, findTrack, trackDisplayName } from '../../data/site-content';
+import { LyricOrnament } from '../site/Ornaments';
 import styles from './MusicPanel.module.css';
 
 export default function MusicPanel() {
@@ -25,13 +26,13 @@ export default function MusicPanel() {
             <circle cx="100" cy="100" r="62" className={styles.groove} />
             <circle cx="100" cy="100" r="50" className={styles.grooveAccent} />
           </svg>
-          <img className={styles.discLabel} src="images/brand/site-seal.webp" alt="" />
+          <img className={styles.discLabel} key={currentAlbum?.key} src={currentAlbum?.cover ?? 'images/brand/site-seal.webp'} alt="" />
         </div>
       </div>
 
       <div className={styles.meta}>
         {/* 信息区：曲名 + 专辑（移动端在唱片正下方） */}
-        <div className={styles.info}>
+        <div key={music.currentId} className={styles.info} aria-live="polite">
           <p className={styles.trackTitle}>{track ? trackDisplayName(track.title) : ''}</p>
           <p className={styles.trackAlbum}>{albumLabel}</p>
         </div>
@@ -44,6 +45,7 @@ export default function MusicPanel() {
 
       {/* 歌词区：桌面 = 面板下方通栏；移动端 = 移入控制区右侧的框中区域 */}
       <div className={styles.lyricWrap}>
+        <LyricOrnament />
         <SyncedLyrics track={track} styles={styles} />
       </div>
     </section>

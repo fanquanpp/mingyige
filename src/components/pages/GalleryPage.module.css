@@ -96,11 +96,19 @@
 .lightbox {
   position: fixed;
   inset: 0;
-  z-index: 60; /* 高于顶栏（z50） */
+  border: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 54px 12px 12px;
+  font: inherit;
+  color: var(--pg-ink);
   background: rgba(4, 10, 18, 0.78);
   display: grid;
   place-items: center;
-  padding: 24px;
+
 }
 
 .zoomCard {
@@ -115,7 +123,7 @@
 .zoomImg {
   display: block;
   max-width: 100%;
-  max-height: 72vh;
+  max-height: min(72dvh, max(96px, 100dvh - 198px));
   width: auto;
   height: auto;
   margin: 0 auto;
@@ -149,3 +157,60 @@
 .zoomClose:hover {
   color: #ffffff;
 }
+
+.lightbox::backdrop { background: transparent; }
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--pg-sub);
+  margin-top: 8px;
+  border-top: 1px solid var(--pg-line);
+}
+.pager button {
+  cursor: pointer;
+  color: var(--pg-accent-deep);
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: 44px;
+}
+.pager button:hover { text-decoration: underline; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .zoomImg, .masonry li { animation: reveal .34s ease-out backwards; }
+  .masonry li:nth-child(2) { animation-delay: 60ms; }
+  .masonry li:nth-child(3) { animation-delay: 120ms; }
+  .thumb { transition: transform .35s ease; }
+  .item:is(:hover, :focus-visible) .thumb { transform: translateY(-4px); }
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+.catHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.catHead::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: var(--pg-accent);
+  transform: rotate(45deg);
+}
+.catHead::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--pg-line);
+}
+.caption {
+  padding-top: 10px;
+  border-top: 1px solid var(--pg-line);
+  flex-wrap: wrap;
+}
+.itemNote { line-height: 1.6; }

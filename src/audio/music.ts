@@ -1,3 +1,4 @@
+import { createSpectrum } from './spectrum';
 import { viewFromHash } from '../navigation';
 import { useSyncExternalStore } from 'react';
 import { findTrack, flatTracks } from '../data/site-content';
@@ -61,6 +62,7 @@ function loadMuted(): boolean {
 }
 
 const audio = new Audio(FIRST_TRACK.src);
+export const readSpectrum = createSpectrum(audio);
 audio.volume = 0.35;
 audio.preload = 'metadata';
 if (loadMuted()) audio.muted = true;

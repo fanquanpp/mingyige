@@ -4,6 +4,7 @@ import { MENU_ITEMS, PAGE_NAV, type PageView } from '../../navigation';
 import BrandLogo from '../brand/BrandLogo';
 import PillNav from '../nav/PillNav';
 import StaggeredMenu from '../nav/StaggeredMenu';
+import Ornaments from './Ornaments';
 import styles from './SiteChrome.module.css';
 
 /* 各页浏览器标签标题 */
@@ -29,7 +30,12 @@ const THEME_LABELS: Record<ThemeMode, string> = {
 };
 
 function readThemeMode(): ThemeMode {
-  const saved = localStorage.getItem(THEME_KEY);
+  let saved;
+  try {
+    saved = localStorage.getItem(THEME_KEY);
+  } catch {
+    return 'auto';
+  }
   return saved === 'light' || saved === 'dark' ? saved : 'auto';
 }
 
@@ -40,11 +46,13 @@ function readThemeMode(): ThemeMode {
 export default function SiteChrome({
   view,
   fit = false,
+  focused = false,
   children
 }: {
   view: PageView;
   /** 单屏构图：锁定视口高度、页面不滚动（首页用）；小屏自动回退文档流 */
   fit?: boolean;
+  focused?: boolean;
   children: ReactNode;
 }) {
   // 低频订阅：顶栏只关心静音态，不随进度更新重渲染整个外壳
@@ -75,8 +83,12 @@ export default function SiteChrome({
 
   // 记忆手动选择；auto 即回到跟随系统，清除记忆
   useEffect(() => {
-    if (mode === 'auto') localStorage.removeItem(THEME_KEY);
-    else localStorage.setItem(THEME_KEY, mode);
+    try {
+      if (mode === 'auto') localStorage.removeItem(THEME_KEY);
+      else localStorage.setItem(THEME_KEY, mode);
+    } catch {
+      // 禁用存储时仍可在当前页面切换主题。
+    }
   }, [mode]);
 
   // 页面标题跟随当前页
@@ -93,6 +105,7 @@ export default function SiteChrome({
 
   return (
     <main className={`${styles.page} ${fit ? styles.pageFit : ''}`}>
+      <Ornaments view={view} />
       {/* 左侧滑入面板：分类目录（二级菜单）+ 签名；面板随主题换肤（深夜蓝/白） */}
       <StaggeredMenu
         open={panelOpen}
@@ -108,7 +121,7 @@ export default function SiteChrome({
       {/* 顶栏：左 logo（圆标 = 面板开关，「鸣依阁」= 回主页），中 PillNav 主功能菜单，右色彩模式 + 音乐控制。
           navSlot 占据 logo 与控件之间的剩余宽度：PillNav 的 auto 收合以它为父级测量，
           窄视口收成汉堡按钮仍与 logo 同行，不再折到第二行 */}
-      <header className={styles.topbar}>
+      <header hidden={focused} className={styles.topbar}>
         <BrandLogo
           tone={dark ? 'night' : 'day'}
           homeLink

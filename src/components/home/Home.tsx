@@ -10,12 +10,8 @@ import styles from './Home.module.css';
 export default function Home({ onReplay }: { onReplay: () => void }) {
   return (
     <SiteChrome view="home" fit>
-      {/* 主视觉：大字排版 + 气泡；签名水印常驻左下角（背景装饰，不被右侧面板遮挡） */}
       <section className={styles.hero}>
-        <i className={styles.bub} style={{ left: '6%', top: '18%', width: 14, height: 14 }} />
-        <i className={styles.bub} style={{ left: '30%', top: '64%', width: 9, height: 9 }} />
-        <i className={styles.bub} style={{ left: '55%', top: '12%', width: 11, height: 11 }} />
-        <i className={styles.bub} style={{ left: '88%', top: '72%', width: 16, height: 16 }} />
+        <img className={styles.portrait} src="images/deco/luo.png" alt="" />
         <img
           className={styles.heroWatermark}
           src="images/brand/tianyi-signature.webp"

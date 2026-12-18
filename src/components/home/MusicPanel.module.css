@@ -245,6 +245,7 @@
 /* ---------- 歌词区 ---------- */
 
 .lyricWrap {
+  position: relative;
   grid-area: lyric;
   min-height: 0; /* 单屏构图：歌词区吃掉面板剩余高度，超出内部滚动 */
   display: flex;
@@ -295,7 +296,7 @@
 
 @media (max-width: 820px) {
   .panel {
-    min-height: auto;
+    height: auto;
     padding: 16px;
     /* 分区：左列 = 唱片 + 信息，右列 = 歌词（完整区域不折窄），控制区通栏垫底 */
     grid-template-areas:
@@ -364,4 +365,40 @@
     position: absolute;
     inset: 0;
   }
+}
+
+@media (max-width: 540px) {
+  .panel {
+    padding: 14px;
+    grid-template-areas: 'disc info' 'ctrl ctrl' 'lyric lyric';
+    grid-template-rows: auto auto clamp(116px, 20svh, 176px);
+    gap: 10px;
+    align-items: center;
+  }
+
+  .discStage { width: 25vw; height: 25vw; }
+  .discBlock { width: 21vw; height: 21vw; }
+  .disc { width: 23vw; height: 23vw; }
+  .discLabel { width: 12vw; height: 12vw; }
+  .info { min-width: 0; max-width: none; overflow-wrap: anywhere; }
+  .lyricWrap { align-self: stretch; border-top: 1px solid var(--pg-line); }
+  .controls { gap: clamp(4px, 2vw, 12px); }
+  .ctrlBtn { width: 40px; height: 44px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .info, .lyricBox { animation: trackIn .32s ease-out; }
+  .lyricLine { transition: color .26s ease, transform .26s ease; }
+  .lyricOn { transform: translateX(4px); }
+  .ctrlBtn { transition: color .2s ease, transform .18s ease; }
+  .ctrlBtn:active { transform: scale(.9); }
+}
+@keyframes trackIn {
+  from { opacity: 0; transform: translateY(5px); }
+}
+
+.discLabel { object-fit: cover; }
+@media (prefers-reduced-motion: no-preference) {
+  .discLabel { animation: coverIn .35s ease-out; }
+  @keyframes coverIn { from { opacity: .15; } }
 }

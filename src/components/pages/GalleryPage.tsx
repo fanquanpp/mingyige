@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { GALLERY, type GalleryItem } from '../../data/gallery';
 import SiteChrome from '../site/SiteChrome';
 import styles from './GalleryPage.module.css';
@@ -10,20 +10,27 @@ import styles from './GalleryPage.module.css';
 export default function GalleryPage() {
   const [zoom, setZoom] = useState<GalleryItem | null>(null);
 
-  // 放大浏览：锁住背景滚动 + Esc 关闭
-  useEffect(() => {
-    if (!zoom) return;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const open = zoom !== null;
+  const index = zoom ? GALLERY.indexOf(zoom) : -1;
+  function step(delta: number) {
+    setZoom(GALLERY[(index + delta + GALLERY.length) % GALLERY.length]);
+  }
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const element = dialog.current!;
     const previousOverflow = document.body.style.overflow;
+    const trigger = document.activeElement;
+    element.showModal();
     document.body.style.overflow = 'hidden';
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setZoom(null);
-    };
-    window.addEventListener('keydown', onKey);
     return () => {
+      element.close();
+      if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', onKey);
     };
-  }, [zoom]);
+  }, [open]);
 
   const categories = [...new Set(GALLERY.map(item => item.category))];
 
@@ -68,28 +75,45 @@ export default function GalleryPage() {
       })}
 
       {zoom && (
-        <div
+        <dialog
+          ref={dialog}
           className={styles.lightbox}
-          role="dialog"
-          aria-modal="true"
           aria-label={zoom.title}
-          onClick={() => setZoom(null)}
+          onCancel={() => setZoom(null)}
+          onClick={event => {
+            if (event.target === event.currentTarget) setZoom(null);
+          }}
+          onKeyDown={event => {
+            if (event.key === 'ArrowLeft') step(-1);
+            if (event.key === 'ArrowRight') step(1);
+          }}
+          onTouchStart={event => {
+            const point = event.touches[0];
+            swipe.current = event.touches.length === 1 ? { x: point.clientX, y: point.clientY } : null;
+          }}
+          onTouchEnd={event => {
+            if (!swipe.current) return;
+            const dx = event.changedTouches[0].clientX - swipe.current.x;
+            const dy = event.changedTouches[0].clientY - swipe.current.y;
+            swipe.current = null;
+            if (Math.abs(dx) > Math.max(52, Math.abs(dy) * 1.5)) step(dx < 0 ? 1 : -1);
+          }}
         >
-          <figure className={styles.zoomCard} onClick={event => event.stopPropagation()}>
-            <img className={styles.zoomImg} src={zoom.src} alt={zoom.title} />
-            <figcaption className={styles.zoomCaption}>
+          <figure className={styles.zoomCard}>
+            <img key={zoom.src} className={styles.zoomImg} src={zoom.src} alt={zoom.title} />
+            <figcaption className={styles.zoomCaption} aria-live="polite">
               {zoom.title} · {zoom.note}
             </figcaption>
+            <div className={styles.pager}>
+              <button type="button" onClick={() => step(-1)}>上一张</button>
+              <span>{index + 1} / {GALLERY.length}</span>
+              <button type="button" onClick={() => step(1)}>下一张</button>
+            </div>
           </figure>
-          <button
-            type="button"
-            className={`${styles.zoomClose} cursor-target`}
-            data-cursor-label="关闭"
-            onClick={() => setZoom(null)}
-          >
+          <button type="button" className={styles.zoomClose} onClick={() => setZoom(null)}>
             关闭
           </button>
-        </div>
+        </dialog>
       )}
     </SiteChrome>
   );

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ALBUMS, trackDisplayName, type MusicTrack } from '../../data/site-content';
 import { pauseMusic, playTrack, useMusicCore } from '../../audio/music';
 import styles from './SongDirectory.module.css';
@@ -9,6 +10,18 @@ import styles from './SongDirectory.module.css';
 export default function SongDirectory({ onReplay }: { onReplay: () => void }) {
   // 低频订阅（status/currentId）：不随 timeupdate 高频重渲染整棵目录树
   const music = useMusicCore();
+
+  const [query, setQuery] = useState('');
+  const keyword = query.trim().toLowerCase();
+  const albums = ALBUMS.map(album => ({
+    ...album,
+    tracks: album.tracks.filter(track =>
+      [album.title, track.title, trackDisplayName(track.title)].some(text =>
+        text.toLowerCase().includes(keyword)
+      )
+    )
+  })).filter(album => album.tracks.length);
+  const count = albums.reduce((total, album) => total + album.tracks.length, 0);
 
   const row = (track: MusicTrack, no: string) => {
     const isCurrent = music.currentId === track.id;
@@ -41,8 +54,14 @@ export default function SongDirectory({ onReplay }: { onReplay: () => void }) {
 
   return (
     <aside className={styles.directory} aria-label="歌曲目录">
-      <div className={styles.scroll}>
-        {ALBUMS.map(album => (
+      <div className={styles.search}>
+        <input type="search" value={query} placeholder="搜索歌曲或专辑" aria-label="搜索歌曲或专辑"
+          onChange={event => setQuery(event.target.value)} />
+        <span role="status">{count} 首</span>
+      </div>
+      <div className={styles.scroll} key={keyword}>
+        {!count && <p>没有匹配的歌曲，试试其他关键词。</p>}
+        {albums.map(album => (
           <section key={album.key}>
             <p className={styles.albumHead}>
               《{album.title}》<span className={styles.albumYear}>{album.year}</span>

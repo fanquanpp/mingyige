@@ -38,3 +38,13 @@ test('lyric timestamps are sorted and binary search matches linear lookup', () =
     }
   }
 });
+
+test('each album has its own local, nonempty cover', () => {
+  assert.equal(new Set(ALBUMS.map(album => album.cover)).size, ALBUMS.length);
+  for (const { cover } of ALBUMS) {
+    const file = readFileSync('public/' + cover);
+    assert.ok(file.length > 0, cover);
+    if (cover.endsWith('.svg')) assert.match(file.toString(), /<svg[^>]+viewBox=/);
+    else assert.equal(file.toString('ascii', 8, 12), 'WEBP');
+  }
+});
