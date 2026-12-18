@@ -46,7 +46,7 @@ export default function Intro({ onEnter, frozen = false }: { onEnter: () => void
   // 例外：点在 S k i p 按钮上不触发 onEnter——两个入口共用同一退场逻辑，
   // pointerdown 先于 click，若不排除会双触发重入
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || frozen) return;
     const onTap = (event: PointerEvent) => {
       const target = event.target as Element | null;
       if (target && target.closest('[data-skip-btn]')) return;
@@ -54,7 +54,7 @@ export default function Intro({ onEnter, frozen = false }: { onEnter: () => void
     };
     window.addEventListener('pointerdown', onTap);
     return () => window.removeEventListener('pointerdown', onTap);
-  }, [ready, onEnter]);
+  }, [ready, frozen, onEnter]);
 
   // frozen（已进入共鸣页）：整段动画时间线在当前位置定格——
   // motion 组件全部转静态值（动画目标被覆盖为当前视觉终态，且不再执行），

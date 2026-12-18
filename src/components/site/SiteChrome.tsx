@@ -9,7 +9,8 @@ import styles from './SiteChrome.module.css';
 /* 各页浏览器标签标题 */
 const PAGE_TITLES: Record<PageView, string> = {
   home: '鸣依阁',
-  songs: '歌曲 · 鸣依阁',
+  songs: '播放器 · 鸣依阁',
+  lyrics: '歌词本 · 鸣依阁',
   gallery: '图集 · 鸣依阁',
   disclaimer: '免责声明 · 鸣依阁'
 };

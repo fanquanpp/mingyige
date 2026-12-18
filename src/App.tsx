@@ -7,6 +7,7 @@ import { albumFromHash, viewFromHash } from './navigation';
 import styles from './App.module.css';
 
 const Home = lazy(() => import('./components/home/Home'));
+const LyricBook = lazy(() => import('./components/pages/LyricBook'));
 const SongsPage = lazy(() => import('./components/pages/SongsPage'));
 const GalleryPage = lazy(() => import('./components/pages/GalleryPage'));
 const DisclaimerPage = lazy(() => import('./components/pages/DisclaimerPage'));
@@ -89,7 +90,8 @@ export default function App() {
       {!onStage && (
         <Suspense fallback={<span role="status" style={{ color: 'white' }}>加载中…</span>}>
           {view === 'home' && <Home onReplay={() => setStage('intro')} />}
-          {view === 'songs' && <SongsPage albumKey={albumFromHash(hash)} />}
+          {view === 'songs' && <SongsPage />}
+          {view === 'lyrics' && <LyricBook key={albumFromHash(hash)} albumKey={albumFromHash(hash)} trackId={hash.split('/')[2]} />}
           {view === 'gallery' && <GalleryPage />}
           {view === 'disclaimer' && <DisclaimerPage />}
         </Suspense>

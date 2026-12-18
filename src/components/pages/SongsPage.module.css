@@ -261,24 +261,8 @@
   scrollbar-width: thin;
 }
 
-.bookGroup {
-  margin: 12px 0 4px;
-  font-family: 'Ma Shan Zheng', 'KaiTi', cursive;
-  font-size: clamp(15px, 1.6vw, 18px);
-  letter-spacing: 3px;
-  color: var(--pg-ink);
-}
-
-.bookGroup:first-child {
-  margin-top: 4px;
-}
-
-.paneGroupSub {
-  margin-left: 10px;
-  font-family: 'Segoe UI', sans-serif;
-  font-size: 11px;
-  letter-spacing: 1px;
-  color: var(--pg-sub);
+.bookSelect {
+  display: none;
 }
 
 /* 右页：当前曲完整歌词（纸面感，字号比播放器页更大更从容） */
@@ -390,6 +374,7 @@
 }
 
 .textBtn {
+  text-decoration: none;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -624,21 +609,26 @@
     display: none;
   }
 
-  /* 歌词本移动端：曲目本上、歌词下 */
   .book {
-    grid-template-columns: 1fr;
-    padding-top: 88px;
-    gap: 14px;
-    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    padding: 82px 12px 12px;
+    gap: 10px;
+    min-height: 420px;
   }
 
-  .bookTracks {
-    max-height: 44dvh;
-  }
-
-  .bookLyric {
-    min-height: 260px;
-    max-height: 52dvh;
+  .bookTracks, .bookLyric { padding: 14px; }
+  .bookList, .bookSub { display: none; }
+  .bookTitle { font-size: 24px; letter-spacing: 2px; }
+  .bookSelect {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 8px;
+    border: 1px solid var(--pg-line);
+    background: var(--pg-card);
+    color: var(--pg-ink);
+    font-size: 16px;
   }
 
   .immBar {

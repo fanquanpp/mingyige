@@ -1,3 +1,4 @@
+import { viewFromHash } from '../navigation';
 import { useSyncExternalStore } from 'react';
 import { findTrack, flatTracks } from '../data/site-content';
 
@@ -191,6 +192,7 @@ function armGestureFallback() {
   if (gestureArmed) return;
   gestureArmed = true;
   const kick = (event: PointerEvent) => {
+    if (viewFromHash() === 'lyrics') return;
     const target = event.target as Element | null;
     if (target && target.closest('[data-skip-btn]')) return;
     if (!document.body.hasAttribute('data-intro-ready')) return; // 动画未播完，忽略

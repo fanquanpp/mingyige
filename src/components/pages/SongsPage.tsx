@@ -3,22 +3,10 @@ import PlaybackControls from '../player/PlaybackControls';
 import PlaybackProgress from '../player/PlaybackProgress';
 import SyncedLyrics from '../player/SyncedLyrics';
 import { albumForTrack, findTrack, flatTracks, trackDisplayName } from '../../data/site-content';
-import LyricBook from './LyricBook';
 import SiteChrome from '../site/SiteChrome';
 import styles from './SongsPage.module.css';
 
-/**
- * 歌曲页 = 网易云式全屏沉浸播放器（黑胶唱片 + 同步歌词 + 底部控制通栏）。
- * 侧边栏专辑入口（#songs/<key>）直达「歌词本」隐藏页（LyricBook）——
- * 播放器归顶栏 nav，歌词本归侧边栏，两套入口职能分开。
- * 播放器是全局单例（src/audio/music.ts）——点播切全局播放器，离开页面音乐继续放。
- */
-
-export default function SongsPage({ albumKey }: { albumKey: string | null }) {
-  return albumKey ? <LyricBook key={albumKey} albumKey={albumKey} /> : <SongsPlayer />;
-}
-
-function SongsPlayer() {
+export default function SongsPage() {
   const music = useMusicCore();
   const track = findTrack(music.currentId);
   const playing = music.status === 'playing';
