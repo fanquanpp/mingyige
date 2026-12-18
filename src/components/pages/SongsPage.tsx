@@ -21,10 +21,16 @@ export default function SongsPage() {
     : '01';
 
   const [focused, setFocused] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!focused) return;
     window.scrollTo(0, 0);
+    const element = stage.current?.closest('main');
+    const onFullscreen = () => {
+      if (!document.fullscreenElement) setFocused(false);
+    };
+    document.addEventListener('fullscreenchange', onFullscreen);
     const exit = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setFocused(false);
@@ -32,14 +38,24 @@ export default function SongsPage() {
       }
     };
     window.addEventListener('keydown', exit);
-    return () => window.removeEventListener('keydown', exit);
+    return () => {
+      window.removeEventListener('keydown', exit);
+      document.removeEventListener('fullscreenchange', onFullscreen);
+      if (element && document.fullscreenElement === element) void document.exitFullscreen().catch(() => {});
+    };
   }, [focused]);
 
   return (
     <SiteChrome view="songs" focused={focused}>
-      <div className={styles.immersive} data-focus={focused}>
+      <div ref={stage} className={styles.immersive} data-focus={focused}>
         <button ref={toggle} type="button" className={styles.focusToggle}
-          aria-pressed={focused} onClick={() => setFocused(!focused)}>
+          aria-pressed={focused} onClick={() => {
+            if (!focused && document.fullscreenEnabled) {
+              // 嵌入式浏览器可能拒绝全屏，此时保留页面内沉浸布局。
+              void stage.current?.closest('main')?.requestFullscreen().catch(() => {});
+            }
+            setFocused(!focused);
+          }}>
           {focused ? '退出沉浸' : '沉浸歌词'}
         </button>
         {/* 背景水印大字：播放列表全局序号 */}
@@ -50,8 +66,7 @@ export default function SongsPage() {
           <div className={styles.vinylStage}>
             <i className={styles.vinylBlock} aria-hidden="true" />
             <div className={`${styles.vinyl} ${playing ? '' : styles.vinylPaused}`}>
-              <img key={currentAlbum?.key} className={styles.coverDeco}
-                src={currentAlbum?.cover ?? 'images/deco/tianyi-yi.webp'} alt={currentAlbum?.title ?? ''} />
+              <img className={styles.coverDeco} src="images/deco/tianyi-yi.webp" alt="天依小像" />
             </div>
           </div>
 

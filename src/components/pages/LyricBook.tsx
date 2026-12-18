@@ -1,3 +1,4 @@
+import { playLine } from '../../audio/music';
 import { ALBUMS, trackDisplayName } from '../../data/site-content';
 import { useLyrics } from '../../audio/lyrics';
 import SiteChrome from '../site/SiteChrome';
@@ -67,7 +68,8 @@ export default function LyricBook({ albumKey, trackId }: { albumKey: string | nu
             {lyrics && lyrics.length ? (
               lyrics.map((line, index) => (
                 <p key={index} className={styles.lyricLine}>
-                  {line.text}
+                  <button type="button" className="lyricSeek" title="从这句播放"
+                    onClick={() => track && playLine(track.id, line.t)}>{line.text}</button>
                 </p>
               ))
             ) : (

@@ -178,3 +178,6 @@
 }
 
 .topbar[hidden] { display: none; }
+
+.page[data-mini='true'] { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+.page[data-mini='true'] .topbar { background: var(--pg-bg); }

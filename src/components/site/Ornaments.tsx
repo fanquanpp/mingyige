@@ -1,3 +1,4 @@
+import { useLibrary } from '../../data/library';
 import { useEffect, useRef } from 'react';
 import { readSpectrum, useMusicCore } from '../../audio/music';
 import { albumForTrack } from '../../data/site-content';
@@ -33,11 +34,12 @@ function Knot() {
 
 // 五条谱线分别偏移，交叠处形成水纹。音符随同一坐标系缩放。
 function River() {
+  const { motion, decor } = useLibrary();
   const trace = useRef<SVGPathElement>(null);
   const { status, muted } = useMusicCore();
   useEffect(() => {
     const path = trace.current;
-    if (!path || muted || status !== 'playing') return;
+    if (motion !== 'standard' || decor !== 'standard' || !path || muted || status !== 'playing') return;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
     let last = 0;
@@ -71,7 +73,7 @@ function River() {
       reduced.removeEventListener('change', sync);
       document.removeEventListener('visibilitychange', sync);
     };
-  }, [status, muted]);
+  }, [status, muted, motion, decor]);
 
   return (
     <svg className={styles.river} viewBox="0 0 1200 120" preserveAspectRatio="none" fill="none">
@@ -101,7 +103,7 @@ export function LyricOrnament() {
   );
 }
 
-// 每张专辑沿用同一幅宽的边饰，主题换曲时随封面更新。
+// 每张专辑沿用同一幅宽的边饰，随当前曲目更新。
 function AlbumMark({ album }: { album?: string }) {
   return (
     <svg className={styles.mark} viewBox="0 0 160 160" fill="none" stroke="currentColor" strokeWidth="1.5">

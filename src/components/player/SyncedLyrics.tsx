@@ -1,5 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { getMusicState, subscribeMusic } from '../../audio/music';
+import { getMusicState, playLine, subscribeMusic } from '../../audio/music';
 import { activeLyricIndex, scrollToActiveLine, useLyrics } from '../../audio/lyrics';
 import type { MusicTrack } from '../../data/site-content';
 
@@ -36,7 +36,8 @@ export default function SyncedLyrics({ styles, track, instrumental = '纯音乐'
             data-line={index}
             className={`${styles.lyricLine} ${index === activeIndex ? styles.lyricOn : ''}`}
           >
-            {line.text}
+            <button type="button" className="lyricSeek" title="从这句播放"
+              onClick={() => track && playLine(track.id, line.t)}>{line.text}</button>
           </p>
         ))
       ) : (

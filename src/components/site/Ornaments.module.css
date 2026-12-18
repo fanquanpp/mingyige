@@ -111,3 +111,7 @@
   .mark { animation: inkIn .65s ease-out; }
 }
 @keyframes inkIn { from { opacity: 0; } }
+
+[data-decor='off'] :is(.scene, .lyric),
+[data-decor='light'] :is(.mark, .west, .east, .knot, .lyric) { display: none; }
+[data-motion='light'] .scene svg { animation: none; }

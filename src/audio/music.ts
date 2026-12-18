@@ -1,3 +1,4 @@
+import { recordPlay } from '../data/library';
 import { createSpectrum } from './spectrum';
 import { viewFromHash } from '../navigation';
 import { useSyncExternalStore } from 'react';
@@ -196,7 +197,7 @@ function armGestureFallback() {
   const kick = (event: PointerEvent) => {
     if (viewFromHash() === 'lyrics') return;
     const target = event.target as Element | null;
-    if (target && target.closest('[data-skip-btn]')) return;
+    if (target && target.closest('[data-skip-btn], main button, main a, main input, main select, [role=slider]')) return;
     if (!document.body.hasAttribute('data-intro-ready')) return; // 动画未播完，忽略
     window.removeEventListener('pointerdown', kick);
     gestureArmed = false;
@@ -204,7 +205,8 @@ function armGestureFallback() {
       update({ pendingGesture: false });
       startMusic();
     }
-  };  window.addEventListener('pointerdown', kick);
+  };
+  window.addEventListener('pointerdown', kick);
 }
 
 /** 访问网站时调用：不自动出声——等首次用户手势（进站必点的「轻触共鸣」）才响起。
@@ -221,7 +223,7 @@ export function armMusicOnGesture() {
 /** 用户主动开始播放：接管播放权，原标签经 storage 事件自动让位 */
 export function startMusic() {
   claimLeadership();
-  update({ status: 'playing' });
+  update({ status: 'playing', pendingGesture: false });
   apply();
 }
 
@@ -236,7 +238,7 @@ export function switchTrack(id: string) {
   if (!track) return;
   claimLeadership();
   if (id === state.currentId) {
-    update({ status: 'playing' });
+    update({ status: 'playing', pendingGesture: false });
     apply();
     return;
   }
@@ -342,6 +344,14 @@ export function useMusicCore(): MusicCore {
 /* ---------- 跨标签页协调、连播与进度记忆（模块级，随页面加载执行一次） ---------- */
 
 // 播放位置与时长：给进度条/歌词同步用（timeupdate 约 4 次/秒）
+audio.addEventListener('playing', () => recordPlay(state.currentId));
+
+export function playLine(id: string, seconds: number) {
+  if (!findTrack(id)) return;
+  playTrack(id);
+  seekTo(seconds);
+}
+
 audio.addEventListener('timeupdate', () => {
   update({ time: audio.currentTime });
 });

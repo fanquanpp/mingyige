@@ -235,3 +235,26 @@
   .directory { height: min(440px, 70svh); min-height: 245px; }
   .track { min-height: 38px; }
 }
+
+.entry { display: flex; align-items: center; }
+.entry .track { min-width: 0; flex: 1; }
+.entry :global(.favorite) { height: 30px; }
+.filters { display: flex; justify-content: space-between; }
+.filters button {
+  min-height: 34px;
+  background: none;
+  border: none;
+  color: var(--pg-sub);
+  font: 15px 'Ma Shan Zheng', cursive;
+  padding: 0;
+  cursor: pointer;
+}
+.filters button[aria-pressed='true'] {
+  color: var(--pg-accent-deep);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.scroll { margin-top: 0; }
+@media (pointer: coarse) {
+  .entry :global(.favorite) { height: 40px; width: 40px; }
+}

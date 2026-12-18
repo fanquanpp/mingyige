@@ -26,7 +26,7 @@ export default function MusicPanel() {
             <circle cx="100" cy="100" r="62" className={styles.groove} />
             <circle cx="100" cy="100" r="50" className={styles.grooveAccent} />
           </svg>
-          <img className={styles.discLabel} key={currentAlbum?.key} src={currentAlbum?.cover ?? 'images/brand/site-seal.webp'} alt="" />
+          <img className={styles.discLabel} src="images/brand/site-seal.webp" alt="" />
         </div>
       </div>
 

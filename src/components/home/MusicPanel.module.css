@@ -397,8 +397,9 @@
   from { opacity: 0; transform: translateY(5px); }
 }
 
-.discLabel { object-fit: cover; }
-@media (prefers-reduced-motion: no-preference) {
-  .discLabel { animation: coverIn .35s ease-out; }
-  @keyframes coverIn { from { opacity: .15; } }
+@media (min-width: 821px) and (max-width: 940px) {
+  .controls { gap: 5px; }
+}
+@media (max-width: 360px) {
+  .controls { gap: 4px; }
 }

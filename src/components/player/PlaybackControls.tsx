@@ -1,3 +1,4 @@
+import Favorite from './Favorite';
 import { cyclePlayMode, pauseMusic, startMusic, stepTrack, useMusicCore } from '../../audio/music';
 import { MODE_META } from './playerBits';
 
@@ -58,6 +59,7 @@ export default function PlaybackControls({ styles, className, iconSize = 18 }: P
       >
         {MODE_META[music.mode].icon}
       </button>
+      <Favorite id={music.currentId} name="当前歌曲" />
     </div>
   );
 }

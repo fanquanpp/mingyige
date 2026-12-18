@@ -1,0 +1,48 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(280px, 1fr);
+  gap: clamp(32px, 8vw, 120px);
+  max-width: 1140px;
+  margin: auto;
+  padding: max(110px, 14vh) 5vw 52px;
+}
+.layout h1 { font-size: clamp(38px, 6vw, 70px); margin: 10px 0; font-weight: 400; }
+.layout h2 { margin: 28px 0 16px; font-size: 25px; font-weight: 400; }
+.date, .entry time { font: 600 13px system-ui; letter-spacing: 2px; color: var(--pg-accent-deep); }
+.count { font-size: 19px; line-height: 1.6; }
+.count strong { color: var(--pg-accent-deep); font-size: 30px; }
+.entry {
+  display: grid;
+  grid-template-columns: 54px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--pg-ink);
+  font-size: 21px;
+  border-top: 1px solid var(--pg-line);
+  padding: 12px 0;
+}
+.layout small { display: block; color: var(--pg-sub); font: 13px/1.7 system-ui; }
+.settings { align-self: start; padding: 0 24px 20px; background: var(--pg-card); border: 1px solid var(--pg-line); }
+.settings fieldset { margin: 12px 0; padding: 0; border: 0; border-bottom: 1px solid var(--pg-line); }
+.settings legend { padding: 0; color: var(--pg-sub); font: 13px system-ui; }
+.settings button {
+  background: none;
+  border: none;
+  color: var(--pg-ink);
+  font: 18px 'Ma Shan Zheng', cursive;
+  min-height: 44px;
+  padding: 0 14px 0 0;
+  cursor: pointer;
+}
+.settings fieldset button { width: 33%; text-align: left; }
+.settings button[aria-pressed='true'], .settings button:hover, .entry:hover {
+  color: var(--pg-accent-deep);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.sample { font-size: calc(21px * var(--lyric-scale, 1)); }
+@media (max-width: 740px) {
+  .layout { grid-template-columns: minmax(0, 1fr); padding-top: 94px; }
+  .settings { grid-row: 1; }
+}

@@ -1,3 +1,5 @@
+import { useLibrary } from '../../data/library';
+import MiniPlayer from '../player/MiniPlayer';
 import { useEffect, useState, type ReactNode } from 'react';
 import { toggleMute, useMusicCore } from '../../audio/music';
 import { MENU_ITEMS, PAGE_NAV, type PageView } from '../../navigation';
@@ -9,6 +11,7 @@ import styles from './SiteChrome.module.css';
 
 /* 各页浏览器标签标题 */
 const PAGE_TITLES: Record<PageView, string> = {
+  space: '纪念日历与设置 · 鸣依阁',
   home: '鸣依阁',
   songs: '播放器 · 鸣依阁',
   lyrics: '歌词本 · 鸣依阁',
@@ -57,6 +60,8 @@ export default function SiteChrome({
 }) {
   // 低频订阅：顶栏只关心静音态，不随进度更新重渲染整个外壳
   const music = useMusicCore();
+  const prefs = useLibrary();
+  const mini = view !== 'home' && view !== 'songs';
   // 右侧滑入面板开关：点击 logo 星芒切换
   const [panelOpen, setPanelOpen] = useState(false);
   // 色彩模式与系统偏好（auto 时联动）
@@ -104,7 +109,8 @@ export default function SiteChrome({
   }, []);
 
   return (
-    <main className={`${styles.page} ${fit ? styles.pageFit : ''}`}>
+    <main data-motion={prefs.motion} data-decor={prefs.decor} data-text={prefs.text}
+      data-mini={mini} className={`${styles.page} ${fit ? styles.pageFit : ''}`}>
       <Ornaments view={view} />
       {/* 左侧滑入面板：分类目录（二级菜单）+ 签名；面板随主题换肤（深夜蓝/白） */}
       <StaggeredMenu
@@ -176,6 +182,7 @@ export default function SiteChrome({
       </header>
 
       {children}
+      {mini && <MiniPlayer />}
 
       {/* 权利提示页脚：仅首页/图集展示（歌曲页单屏构图与免责声明页自带版头，不放页脚） */}
       {(view === 'home' || view === 'gallery') && (

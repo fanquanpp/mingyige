@@ -1,0 +1,33 @@
+.mini {
+  position: fixed;
+  bottom: 0;
+  inset-inline: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 3vw, 44px);
+  padding: 5px 3vw calc(5px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--pg-line);
+  background: var(--pg-card);
+}
+.mini a {
+  max-width: 40vw;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--pg-ink);
+  text-decoration: none;
+  font-size: 18px;
+}
+.controls { display: flex; align-items: center; }
+.ctrlBtn, .playBtn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--pg-sub);
+  width: clamp(36px, 10vw, 46px);
+  height: 44px;
+  cursor: pointer;
+}
+.playBtn, .ctrlBtn:hover, .mini a:hover { color: var(--pg-accent-deep); }

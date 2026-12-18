@@ -441,7 +441,8 @@
 .pill-nav__measure {
   position: absolute;
   top: 0;
-  left: 0;
+  right: 0;
+  width: max-content;
   display: flex;
   gap: 2px;
   visibility: hidden;

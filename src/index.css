@@ -100,3 +100,35 @@ body {
 ::-webkit-scrollbar-corner {
   background: transparent;
 }
+
+.favorite, .lyricSeek {
+  border: none;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.favorite {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 36px;
+  flex: none;
+  color: var(--pg-sub);
+}
+.favorite[aria-pressed='true'] { color: var(--pg-pop); }
+.favorite:hover, .lyricSeek:hover { color: var(--pg-accent-deep); }
+.lyricSeek {
+  text-align: inherit;
+  font-size: calc(1em * var(--lyric-scale, 1));
+  letter-spacing: inherit;
+  overflow-wrap: anywhere;
+}
+[data-text='large'] { --lyric-scale: 1.22; }
+[data-text='small'] { --lyric-scale: .88; }
+main[data-motion='off'], main[data-motion='off'] * {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}

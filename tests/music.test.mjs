@@ -39,12 +39,23 @@ test('lyric timestamps are sorted and binary search matches linear lookup', () =
   }
 });
 
-test('each album has its own local, nonempty cover', () => {
-  assert.equal(new Set(ALBUMS.map(album => album.cover)).size, ALBUMS.length);
-  for (const { cover } of ALBUMS) {
-    const file = readFileSync('public/' + cover);
-    assert.ok(file.length > 0, cover);
-    if (cover.endsWith('.svg')) assert.match(file.toString(), /<svg[^>]+viewBox=/);
-    else assert.equal(file.toString('ascii', 8, 12), 'WEBP');
+test('disc artwork stays independent of the playing album', () => {
+  for (const path of ['brand/site-seal.webp', 'deco/tianyi-yi.webp']) {
+    assert.equal(readFileSync('public/images/' + path).toString('ascii', 8, 12), 'WEBP');
   }
+});
+
+import { anniversary, parseLibrary } from '../src/data/library.ts';
+
+test('library drops unknown tracks, duplicates and invalid settings', () => {
+  const id = ALBUMS[0].tracks[0].id;
+  const data = parseLibrary(JSON.stringify({ recent: [id, 'invalid', id], motion: 'invalid' }));
+  assert.deepEqual(data.recent, [id]);
+  assert.equal(data.motion, 'standard');
+  assert.deepEqual(parseLibrary('{').favorites, []);
+});
+
+test('anniversary follows local dates and leap years', () => {
+  assert.deepEqual(anniversary(new Date(2026, 6, 12, 23)), { years: 14, days: 0 });
+  assert.deepEqual(anniversary(new Date(2027, 6, 13)), { years: 16, days: 365 });
 });

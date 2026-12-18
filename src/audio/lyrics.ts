@@ -75,6 +75,6 @@ export function scrollToActiveLine(box: HTMLElement | null, activeIndex: number)
   const lineH = lineEl.offsetHeight;
   box.scrollTo({
     top: Math.max(0, lineTopInContent + lineH / 2 - anchorInContent),
-    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+    behavior: box.closest('[data-motion=off]') || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
   });
 }

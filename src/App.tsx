@@ -6,6 +6,7 @@ import { armMusicOnGesture } from './audio/music';
 import { albumFromHash, viewFromHash } from './navigation';
 import styles from './App.module.css';
 
+const Space = lazy(() => import('./components/pages/Space'));
 const Home = lazy(() => import('./components/home/Home'));
 const LyricBook = lazy(() => import('./components/pages/LyricBook'));
 const SongsPage = lazy(() => import('./components/pages/SongsPage'));
@@ -20,6 +21,8 @@ export default function App() {
   const [stage, setStage] = useState<'intro' | 'leaving' | 'hidden' | 'done'>('intro');
   const onStage = stage === 'intro' || stage === 'leaving';
   const view = viewFromHash(hash) ?? 'home';
+
+  useEffect(() => { window.scrollTo(0, 0); }, [view]);
 
   useEffect(() => {
     armMusicOnGesture();
@@ -89,6 +92,7 @@ export default function App() {
       )}
       {!onStage && (
         <Suspense fallback={<span role="status" style={{ color: 'white' }}>加载中…</span>}>
+          {view === 'space' && <Space />}
           {view === 'home' && <Home onReplay={() => setStage('intro')} />}
           {view === 'songs' && <SongsPage />}
           {view === 'lyrics' && <LyricBook key={albumFromHash(hash)} albumKey={albumFromHash(hash)} trackId={hash.split('/')[2]} />}

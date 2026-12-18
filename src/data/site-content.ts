@@ -14,7 +14,6 @@ export interface AlbumSection {
   year: string;
   /** 专辑定位（来自官方发行信息） */
   subtitle: string;
-  cover: string;
   tracks: MusicTrack[];
 }
 
@@ -25,7 +24,6 @@ export const ALBUMS: AlbumSection[] = [
     title: '依如初见',
     year: '2022',
     subtitle: '十周年纪念专辑',
-    cover: 'images/albums/yiruchujian.svg',
     tracks: [
       { id: 'yiruchujian-01', title: '心印', src: 'audio/albums/yiruchujian/yiruchujian-01.mp3', lyric: 'lyrics/yiruchujian-01.json' },
       { id: 'yiruchujian-02', title: '66CCFF', src: 'audio/albums/yiruchujian/yiruchujian-02.mp3', lyric: 'lyrics/yiruchujian-02.json' },
@@ -44,7 +42,6 @@ export const ALBUMS: AlbumSection[] = [
     title: '无尽蓝',
     year: '2022',
     subtitle: '十周年纪念专辑 · 首张 ACE AI 声库',
-    cover: 'images/albums/wujinlan.svg',
     tracks: [
       { id: 'wujinlan-01', title: '热带夜', src: 'audio/albums/wujinlan/wujinlan-01.mp3', lyric: 'lyrics/wujinlan-01.json' },
       { id: 'wujinlan-02', title: '万能处方', src: 'audio/albums/wujinlan/wujinlan-02.mp3', lyric: 'lyrics/wujinlan-02.json' },
@@ -63,7 +60,6 @@ export const ALBUMS: AlbumSection[] = [
     title: '再生',
     year: '2024',
     subtitle: '十二周年纪念专辑',
-    cover: 'images/albums/zaisheng.svg',
     tracks: [
       { id: 'zaisheng-01', title: '再声 Recall', src: 'audio/albums/zaisheng/zaisheng-01.mp3', lyric: 'lyrics/zaisheng-01.json' },
       { id: 'zaisheng-02', title: '蝴蝶', src: 'audio/albums/zaisheng/zaisheng-02.mp3', lyric: 'lyrics/zaisheng-02.json' },
@@ -84,7 +80,6 @@ export const ALBUMS: AlbumSection[] = [
     title: '四重奏',
     year: '2026',
     subtitle: '十四周年纪念专辑 · 一体四面',
-    cover: 'images/albums/sichongzou.webp',
     tracks: [
       { id: 'sichongzou-01', title: '心音', src: 'audio/albums/sichongzou/sichongzou-01.mp3', lyric: 'lyrics/sichongzou-01.json' },
       { id: 'sichongzou-02', title: '风之子', src: 'audio/albums/sichongzou/sichongzou-02.mp3', lyric: 'lyrics/sichongzou-02.json' },
@@ -105,7 +100,6 @@ export const ALBUMS: AlbumSection[] = [
     title: 'Lost In Tianyi',
     year: '2018',
     subtitle: '2018 官方专辑 · 九曲全员阵容',
-    cover: 'images/albums/lostintianyi.webp',
     tracks: [
       { id: 'lostintianyi-01', title: '8102', src: 'audio/albums/lostintianyi/lostintianyi-01.mp3', lyric: 'lyrics/lostintianyi-01.json' },
       { id: 'lostintianyi-02', title: '哒哒哒', src: 'audio/albums/lostintianyi/lostintianyi-02.mp3', lyric: 'lyrics/lostintianyi-02.json' },
