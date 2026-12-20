@@ -7,10 +7,32 @@
     <meta name="theme-color" content="#ebf1f4" />
     <link rel="icon" type="image/svg+xml" href="images/icons/icon-tianyi.svg" />
     <title>鸣依阁</title>
+    <style>
+      html { background: #ebf1f4 }
+      html[data-theme="dark"] { background: #161c23 }
+      html[data-intro], html[data-intro] body { background: #030e1a }
+      #boot {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font: 16px KaiTi, serif;
+        letter-spacing: .14em;
+        color: #456f87;
+        animation: boot .2s .35s backwards;
+      }
+      html[data-theme="dark"] #boot, html[data-intro] #boot { color: #d1f5ff }
+      @keyframes boot { from { opacity: 0 } }
+    </style>
     <script>
       /* 主题首帧引导：localStorage 记忆 > 系统偏好（跟随系统），在首帧绘制前定死
          data-theme，暗色用户刷新不闪白。SiteChrome 接管后续切换与记忆。 */
       (function () {
+        // 仅普通访问根地址时开场。刷新、历史恢复和带锚点的分享链接直接展示页面。
+        var navigation = performance.getEntriesByType('navigation')[0];
+        if (!location.hash && (!navigation || navigation.type === 'navigate')) {
+          document.documentElement.dataset.intro = '';
+        }
         try {
           var saved = localStorage.getItem('mingyige-theme');
           var dark =
@@ -22,7 +44,7 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><span id="boot" role="status">加载中…</span></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -9,10 +9,10 @@
 
 ## 技术栈
 
-Vite 7 + React 19 + TypeScript (strict) + CSS Modules + Motion + GSAP
+Vite 7 + React 19 + TypeScript (strict) + CSS Modules + GSAP
 
-- **动效分工**：入出场/位移/透明度交给 Motion（开场时间线、页面切换），环境层（星光、彩带）交给纯 CSS，侧滑面板交给 GSAP
-- **字体**：[马善政 Ma Shan Zheng](https://fonts.google.com/specimen/Ma+Shan-Zheng)（@fontsource 按需分片加载）
+- **动效分工**：开场、星光与页面淡入使用 CSS，侧滑面板使用 GSAP
+- **字体**：[马善政 Ma Shan Zheng](https://fonts.google.com/specimen/Ma+Shan-Zheng)（开场和站内各用一份 WOFF2 子集，其他字形由 @fontsource 按需补齐）
 - **hash 路由**：首页 `#home` / 歌曲 `#songs`（支持 `#songs/<albumKey>` 专辑筛选深链）/ 图集 `#gallery` / 免责声明 `#disclaimer`，导航全是锚点链接，`src/navigation.ts` 集中管理
 - **亮色单主题**（2026-11-07 定）：柔和纸感青灰底，token 全在 `SiteChrome.module.css`；品牌点缀蓝 `#66ccff`（光标、文字选中、扁平色块）
 - **全站位图统一 WebP**（2026-11-08）：素材总体积 7.6MB→2.6MB
@@ -23,6 +23,7 @@ Vite 7 + React 19 + TypeScript (strict) + CSS Modules + Motion + GSAP
 ```bash
 npm install       # 安装依赖
 npm run dev       # 开发服务器（http://localhost:5173）
+npm test          # 开场、路由、歌词与设置测试
 npm run build     # 类型检查 + 产物构建
 npm run preview   # 预览构建产物
 ```
@@ -30,7 +31,7 @@ npm run preview   # 预览构建产物
 ## 页面
 
 - **首页**：主视觉（手写体大字排版 + 竖排信息行 + 签名水印）+ 音乐播放器面板（旋转唱片/进度拖拽/同步歌词）+ 歌曲目录（五专辑分组点播）
-- **歌曲**：进站默认曲《万分之一的光（钢琴版）》+ 五张官方专辑分组点播（依如初见 2022 / 无尽蓝 2022 / 再生 2024 / 四重奏 2026 / Lost In Tianyi 2018），支持专辑筛选深链
+- **歌曲**：首曲《心印》+ 五张官方专辑分组点播（依如初见 2022 / 无尽蓝 2022 / 再生 2024 / 四重奏 2026 / Lost In Tianyi 2018），支持专辑筛选深链
 - **图集**：插画、官方物料、品牌标识分组网格 + 灯箱放大（Esc/点遮罩关闭）；说明文字只写画面可验证的内容
 - **免责声明**：站点性质、素材版权、免责范围（侧边栏入口；参考源 `docs/DISCLAIMER.md`）
 
@@ -38,17 +39,18 @@ npm run preview   # 预览构建产物
 
 全站**唯一音乐播放器**（`src/audio/music.ts`，单音频实例 + 单列表）：
 
-- 进站自动起播默认曲《万分之一的光（钢琴版）》——被浏览器拦截时，首次有效点击（「轻触共鸣」浮现后）自动响起；开场动画阶段的点击不算进站手势
+- 点击「轻触共鸣」时起播（其他标签正在播放则保持安静）。提前跳过、刷新和深链进入时不自动出声
 - 播完自动接下一首循环全列表；歌曲页点播直接切全局播放器，离开页面音乐继续放
 - **跨标签唯一播放权**：同一浏览器多标签只有持锁标签出声（localStorage 锁 + 心跳）；点播放即接管
-- **进度记忆**：默认曲播放位置定期存档，刷新续播
+- **进度记忆**：首曲播放位置定期存档，刷新后恢复进度，主动播放时继续
 
 ## 交互时间线（开场动画）
 
-1. 星海背景缓慢拉近 + 手写体十句依次发光浮现（横竖屏各按素材图排布；移动端禁 filter 动画防 GPU 重影）
-2. 收尾句停留后，整幅海报模糊合拢（横屏图2 / 竖屏图3）
-3. 浮现「轻触共鸣」→ 全屏点击**直达主页**（与右上角 `S k i p` 完全同款退场逻辑：舞台淡出 → 真实绘制帧 → 切页 → 旧舞台延迟卸载；Resonance 中间页已按 2026-11-08 决定移除）
-4. 带 `#songs` 等 hash 刷新时，仪式结束后落到对应页面（深链保留）
+- 直接打开无锚点的站点地址时播放开场。刷新、历史恢复及带锚点的链接直接打开对应页面，首页「重看开场」可再次播放。
+- 十句文案分组浮现，最后一句停留后淡出，再显现横版或竖版海报。标准模式约 10.3 秒，切到后台暂停。关闭页面动效或启用系统减少动态效果时，直接展示静态终幕。
+- 右上角 Skip 随时可用。终幕出现「轻触共鸣」后可点击画面或用键盘激活按钮。海报加载失败时保留文字和入口。
+- 播放期间预取首页。进入时等目标页面挂载后再淡出舞台。站内模块加载失败时可原地重新加载。
+- 修改开场文案、目录或常用界面文字后，可在安装 npm 依赖和 Python 的 fonttools、brotli 后运行 `python scripts/subset-fonts.py` 更新字库。子集随仓库提交，常规构建无需 Python。授权见 [字体许可](public/ma-shan-zheng-LICENSE.txt)。
 
 ## 设计约束
 
@@ -75,10 +77,10 @@ npm run preview   # 预览构建产物
 │  ├─ data/gallery.ts        # 随图集页加载的素材清单
 │  ├─ audio/lyrics.ts        # 歌词缓存、时间定位和滚动
 │  ├─ audio/music.ts         # 全站唯一音乐播放器（手势起播/跨标签锁/进度记忆/连播）
-│  ├─ App.tsx                # 开场/页面两态 + 统一退场序 + hash 深链
+│  ├─ App.tsx                # 首屏路由、首页预取与退场衔接
 │  └─ components/
 │     ├─ site/               # SiteChrome（顶栏+侧滑面板+页脚声明）
-│     ├─ intro/              # 入场动画（frozen 定格、移动端 lite 模式）
+│     ├─ intro/              # 开场文案、横竖版海报与动效设置
 │     ├─ fx/TargetCursor     # 四角括号自定义光标（#66ccff）
 │     ├─ home/               # Hero（40dvh）+ MusicPanel + SongDirectory
 │     ├─ player/             # 播放控制、进度条和同步歌词

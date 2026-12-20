@@ -1,3 +1,4 @@
+import '@fontsource/ma-shan-zheng/400.css';
 import { useLibrary } from '../../data/library';
 import MiniPlayer from '../player/MiniPlayer';
 import { useEffect, useState, type ReactNode } from 'react';

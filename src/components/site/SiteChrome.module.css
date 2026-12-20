@@ -1,3 +1,10 @@
+/* 置于 Fontsource 分片之后，未收录的歌词和生僻字继续按需回退。 */
+@font-face {
+  font-family: 'Ma Shan Zheng';
+  font-display: swap;
+  src: url('../../assets/fonts/site.woff2') format('woff2');
+}
+
 /* 站点外壳：所有页面共用的主题 token、顶栏（logo/主导航/音乐）、底部波浪线。
    页面本体由各页面组件以 children 传入；遵守设计禁令（docs/design-rules.md）。 */
 

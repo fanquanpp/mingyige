@@ -1,6 +1,5 @@
 import { recordPlay } from '../data/library';
 import { createSpectrum } from './spectrum';
-import { viewFromHash } from '../navigation';
 import { useSyncExternalStore } from 'react';
 import { findTrack, flatTracks } from '../data/site-content';
 
@@ -23,8 +22,6 @@ export interface MusicState {
   currentId: string;
   /** 播放模式（顺序/随机/单曲循环），跨刷新记忆 */
   mode: PlayMode;
-  /** 自动播放被浏览器拦截，等待首次用户手势后自动响起 */
-  pendingGesture: boolean;
   /** 静音开关：只压低音量，不改变播放状态（顶栏开关用） */
   muted: boolean;
   /** 当前播放位置（秒），随 timeupdate 更新（约 4 次/秒） */
@@ -38,7 +35,6 @@ export interface MusicCore {
   status: MusicStatus;
   currentId: string;
   mode: PlayMode;
-  pendingGesture: boolean;
   muted: boolean;
 }
 
@@ -65,7 +61,7 @@ function loadMuted(): boolean {
 const audio = new Audio(FIRST_TRACK.src);
 export const readSpectrum = createSpectrum(audio);
 audio.volume = 0.35;
-audio.preload = 'metadata';
+audio.preload = 'none';
 if (loadMuted()) audio.muted = true;
 
 // 开发环境暴露调试句柄（构建产物中剔除）
@@ -77,20 +73,18 @@ let state: MusicState = {
   status: 'paused',
   currentId: FIRST_TRACK.id,
   mode: loadMode(),
-  pendingGesture: false,
   muted: loadMuted(),
   time: 0,
   duration: 0
 };
 const listeners = new Set<() => void>();
-/** 低频订阅者：只在 status/currentId/pendingGesture 变化时通知 */
+/** 低频订阅者：只在 status/currentId 变化时通知 */
 const coreListeners = new Set<() => void>();
 /** 低频切片快照：getMusicCore 的稳定返回值（useSyncExternalStore 缓存比较用），update 内同步刷新 */
 let lastCore: MusicCore = {
   status: 'paused',
   currentId: FIRST_TRACK.id,
   mode: loadMode(),
-  pendingGesture: false,
   muted: loadMuted()
 };
 
@@ -157,14 +151,12 @@ function update(patch: Partial<MusicState>) {
     prev.status !== state.status ||
     prev.currentId !== state.currentId ||
     prev.mode !== state.mode ||
-    prev.pendingGesture !== state.pendingGesture ||
     prev.muted !== state.muted
   ) {
     lastCore = {
       status: state.status,
       currentId: state.currentId,
       mode: state.mode,
-      pendingGesture: state.pendingGesture,
       muted: state.muted
     };
     coreListeners.forEach(fn => fn());
@@ -178,52 +170,28 @@ function apply() {
     return;
   }
   if (audio.paused) {
-    audio.play().catch(() => {
-      // 无手势的播放被拦截：交给首次点击兜底
-      update({ status: 'paused', pendingGesture: true });
-      armGestureFallback();
+    audio.play().catch(error => {
+      // 切歌导致旧的播放请求中断时，保留新曲目的状态。
+      if (error.name === 'AbortError') return;
+      update({ status: 'paused' });
     });
   }
 }
 
-let gestureArmed = false;
-/** 浏览器拦截自动播放时：首次有效点击（「轻触共鸣」浮现后）响起。
-    排除两类点击：① S k i p 跳过按钮——跳过是「我不想看动画」，不是「我要听音乐」；
-    ② 开场动画未完成阶段（data-intro-ready 未置位）——此时点击不该起播。
-    音乐只在真正进站（轻触共鸣/主页交互）后出现。 */
-function armGestureFallback() {
-  if (gestureArmed) return;
-  gestureArmed = true;
-  const kick = (event: PointerEvent) => {
-    if (viewFromHash() === 'lyrics') return;
-    const target = event.target as Element | null;
-    if (target && target.closest('[data-skip-btn], main button, main a, main input, main select, [role=slider]')) return;
-    if (!document.body.hasAttribute('data-intro-ready')) return; // 动画未播完，忽略
-    window.removeEventListener('pointerdown', kick);
-    gestureArmed = false;
-    if (state.pendingGesture) {
-      update({ pendingGesture: false });
-      startMusic();
-    }
-  };
-  window.addEventListener('pointerdown', kick);
+// 避免开场抢占图片、字体带宽。进入站内后再取元数据以支持未起播时拖动。
+export function prepareMusic() {
+  if (audio.preload === 'none') audio.preload = 'metadata';
 }
 
-/** 访问网站时调用：不自动出声——等首次用户手势（进站必点的「轻触共鸣」）才响起。
- *  自动播放会让每一块加载了页面的"表面"都各自起声：恢复的标签页、隐藏的预渲染面、
- *  其他浏览器窗口——用户会听到两份音乐叠加，且"打开 ZCode 就响"违背直觉；
- *  手势启动从机制上杜绝，音乐只在用户真正打开并点击网站后出现。 */
-export function armMusicOnGesture() {
-  if (state.status === 'playing') return;
-  if (otherLeaderAlive()) return;
-  update({ pendingGesture: true });
-  armGestureFallback();
+// 原生按钮的 click 同时支持触屏、鼠标和键盘，仅在明确选择共鸣时起播。
+export function resonate() {
+  if (state.status === 'paused' && !otherLeaderAlive()) startMusic();
 }
 
 /** 用户主动开始播放：接管播放权，原标签经 storage 事件自动让位 */
 export function startMusic() {
   claimLeadership();
-  update({ status: 'playing', pendingGesture: false });
+  update({ status: 'playing' });
   apply();
 }
 
@@ -238,7 +206,7 @@ export function switchTrack(id: string) {
   if (!track) return;
   claimLeadership();
   if (id === state.currentId) {
-    update({ status: 'playing', pendingGesture: false });
+    update({ status: 'playing' });
     apply();
     return;
   }
@@ -260,7 +228,7 @@ export function playTrack(id: string) {
     audio.src = track.src;
     update({ currentId: id, time: 0, duration: 0 });
   }
-  update({ status: 'playing', pendingGesture: false });
+  update({ status: 'playing' });
   apply();
 }
 

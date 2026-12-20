@@ -21,5 +21,8 @@
 /lyrics/*
   Cache-Control: public, max-age=86400
 
+/
+  Cache-Control: no-cache, must-revalidate
+
 /index.html
   Cache-Control: no-cache, must-revalidate

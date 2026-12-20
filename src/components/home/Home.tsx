@@ -13,7 +13,7 @@ export default function Home({ onReplay }: { onReplay: () => void }) {
       <section className={styles.hero}>
         <picture>
           <source media="(max-width: 540px)" srcSet="images/deco/tianyi-low-poly-mobile.webp" />
-          <img className={styles.portrait} src="images/deco/tianyi-low-poly.webp" alt="" />
+          <img fetchPriority="high" className={styles.portrait} src="images/deco/tianyi-low-poly.webp" alt="" />
         </picture>
         <img
           className={styles.heroWatermark}
