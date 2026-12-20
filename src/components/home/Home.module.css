@@ -9,16 +9,14 @@
   border-bottom: 1px solid var(--pg-line);
   flex: none; /* 单屏构图：主视觉不抢播放器的空间 */
   height: clamp(240px, 39dvh, min(31vw, 540px));
-
 }
 
 .portrait {
   position: absolute;
   bottom: 0;
-  left: 33%;
-  transform: translateX(-50%);
+  left: 14%; /* 左侧为签名留白，右侧衔接标题 */
   height: calc(100% - 68px);
-  width: 66%;
+  width: 52%;
   object-fit: contain;
   object-position: center bottom;
   pointer-events: none;
@@ -90,8 +88,8 @@
 .heroWatermark {
   position: absolute;
   left: 3%;
-  top: 25%;
-  width: min(12vw, 15dvh);
+  top: max(84px, 25%);
+  width: min(10vw, 14dvh);
   opacity: .35;
   pointer-events: none;
 }
@@ -127,9 +125,10 @@
   .heroInner { width: 40%; padding-block: 68px 12px; }
   .portrait {
     width: 60%;
-    left: 30%;
+    left: 0;
     object-fit: cover;
-    mask-image: linear-gradient(to left, transparent, black 12%);
+    /* 长发向左延伸，窄屏从发梢一侧裁切，保留发髻和右侧手势。 */
+    object-position: right bottom;
   }
   .heroWatermark { display: none; }
   .kicker { letter-spacing: .12em; font-size: 10px; gap: 5px; }
@@ -139,7 +138,12 @@
 
 @media (max-width: 540px) {
   .hero { height: clamp(221px, 54vw, 272px); }
-  .portrait { width: 49%; left: 24.5%; height: min(43vw, 100% - 70px); }
+  .portrait {
+    width: 49%;
+    height: calc(100% - 78px);
+    object-fit: contain;
+    object-position: left bottom;
+  }
   .heroInner { width: 51%; }
   .heroTitle { font-size: 10vw; }
   .heroSlogan { font-size: 3.65vw; letter-spacing: .04em; }

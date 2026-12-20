@@ -11,7 +11,10 @@ export default function Home({ onReplay }: { onReplay: () => void }) {
   return (
     <SiteChrome view="home" fit>
       <section className={styles.hero}>
-        <img className={styles.portrait} src="images/deco/luo.png" alt="" />
+        <picture>
+          <source media="(max-width: 540px)" srcSet="images/deco/tianyi-low-poly-mobile.webp" />
+          <img className={styles.portrait} src="images/deco/tianyi-low-poly.webp" alt="" />
+        </picture>
         <img
           className={styles.heroWatermark}
           src="images/brand/tianyi-signature.webp"
